@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Demo site</title>
+<style>
+  :root{--primary:#0a5ea8;--dark:#0b2341;--tint:#e8f1fa;--ink:#1d2433;--muted:#5b6475;--line:#e3e6ec}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .demo-strip{background:#fff7e0;color:#6b4e00;font-size:11px;text-align:center;padding:5px 10px;border-bottom:1px solid #f0dfa8}
+  header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--dark);font-size:17px;letter-spacing:-.2px}
+  .mark{min-width:26px;height:26px;padding:0 5px;border-radius:7px;background:var(--primary);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800}
+  .hdr-r{display:flex;align-items:center;gap:12px;color:var(--dark)}
+  .hdr-r svg{width:22px;height:22px}
+  .tabs{display:flex;gap:18px;padding:10px 16px;font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+  .tabs span:first-child{color:var(--dark);border-bottom:2px solid var(--primary);padding-bottom:6px}
+  .hero{background:var(--dark);color:#fff;padding:32px 20px 28px}
+  .hero h1{font-size:27px;line-height:1.15;margin:0 0 12px;letter-spacing:-.5px}
+  .hero p{margin:0 0 20px;font-size:15px;line-height:1.45;opacity:.85}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer}
+  .btn-white{background:#fff;color:var(--dark)} .btn-primary{background:var(--primary);color:#fff}
+  section{padding:24px 16px}
+  h2{font-size:20px;margin:0 0 14px;color:var(--dark);letter-spacing:-.3px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--dark);min-height:82px}
+  .tile::before{content:"";width:22px;height:4px;border-radius:2px;background:var(--primary);margin-bottom:8px}
+  .tile span{font-weight:400;font-size:12px;color:var(--muted)}
+  .banner{background:var(--tint);border-radius:16px;padding:20px}
+  .banner p{font-size:14px;line-height:1.45;margin:0 0 14px}
+  .card{display:block;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+  .card strong{display:flex;justify-content:space-between;color:var(--primary);font-size:16px;margin-bottom:4px}
+  .card span{font-size:14px;color:var(--muted);line-height:1.4}
+  footer{background:var(--dark);color:#c9d3e3;font-size:12px;padding:22px 16px 110px;line-height:1.6}
+  footer b{color:#fff}
+  #toast{display:none;position:fixed;left:12px;right:12px;bottom:24px;z-index:99;background:#1d2433;color:#fff;font-size:14px;line-height:1.4;padding:12px 14px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+</style>
+</head>
+<body>
+  <div class="demo-strip" id="strip">Genesys Cloud demo prototype</div>
+  <header>
+    <div class="brand"><div class="mark" id="mark"></div><span id="name"></span></div>
+    <div class="hdr-r" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="hero">
+    <h1 id="heroTitle"></h1>
+    <p id="heroText"></p>
+    <button class="btn btn-white" data-open-chat>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+      <span id="chatLabel"></span>
+    </button>
+  </div>
+  <section id="tilesSec"><h2 id="tilesTitle"></h2><div class="grid" id="tiles"></div></section>
+  <section><div class="banner"><h2 id="bannerTitle"></h2><p id="bannerText"></p><button class="btn btn-primary" data-open-chat>Start a chat</button></div></section>
+  <section id="tasksSec"><h2 id="tasksTitle"></h2><div id="tasks"></div></section>
+  <footer id="footer"></footer>
+  <div id="toast" role="status"></div>
+
+<script>
+  // Opened directly on a desktop browser? Show it inside the phone frame instead.
+  if (window.top === window.self && window.innerWidth > 520) location.replace('index.html');
+</script>
+<script src="config.js"></script>
+<script>
+  var CFG = window.DEMO_CONFIG || {}, S = CFG.site || {}, M = CFG.messenger || {}, READY = false;
+  function esc(s){return String(s == null ? '' : s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function set(id, v){ document.getElementById(id).textContent = v || ''; }
+  (function render(){
+    var c = S.colors || {}, r = document.documentElement.style;
+    if (c.primary) r.setProperty('--primary', c.primary);
+    if (c.dark) r.setProperty('--dark', c.dark);
+    if (c.tint) r.setProperty('--tint', c.tint);
+    document.title = (S.name || 'Demo') + ' (demo)';
+    set('mark', S.initials || (S.name || 'D').charAt(0)); set('name', S.name);
+    set('strip', 'Genesys Cloud demo prototype — not a live ' + (S.name || 'company') + ' site');
+    var tabs = S.navTabs || [];
+    document.getElementById('tabs').innerHTML = tabs.map(function(t){return '<span>'+esc(t)+'</span>';}).join('');
+    if (!tabs.length) document.getElementById('tabs').style.display = 'none';
+    set('heroTitle', S.heroTitle); set('heroText', S.heroText); set('chatLabel', S.chatButtonLabel || 'Chat with us');
+    set('tilesTitle', S.tilesTitle); set('bannerTitle', S.bannerTitle); set('bannerText', S.bannerText); set('tasksTitle', S.tasksTitle);
+    var tiles = S.tiles || [], tasks = S.tasks || [];
+    document.getElementById('tiles').innerHTML = tiles.map(function(t){return '<a class="tile" href="#" data-open-chat>'+esc(t.title)+'<span>'+esc(t.subtitle)+'</span></a>';}).join('');
+    if (!tiles.length) document.getElementById('tilesSec').style.display = 'none';
+    document.getElementById('tasks').innerHTML = tasks.map(function(t){return '<a class="card" href="#" data-open-chat><strong>'+esc(t.title)+' <span>›</span></strong><span>'+esc(t.subtitle)+'</span></a>';}).join('');
+    if (!tasks.length) document.getElementById('tasksSec').style.display = 'none';
+    document.getElementById('footer').innerHTML = '<b>Demo environment.</b> Built by Genesys to preview a Genesys Cloud virtual agent. Not affiliated with or operated by ' + esc(S.name || 'the company shown') + '. Don\'t enter real personal information.';
+  })();
+
+  function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toast._h); toast._h=setTimeout(function(){t.style.display='none';},6000); }
+  function configured(){ return M.deploymentId && M.deploymentId.indexOf('REPLACE') !== 0; }
+  (function load(){
+    if (!configured()) { console.warn('Set messenger.deploymentId in config.js to load Genesys Web Messenger.'); return; }
+    (function (g, e, n, es, ys) {
+      g['_genesysJs'] = e;
+      g[e] = g[e] || function () { (g[e].q = g[e].q || []).push(arguments); };
+      g[e].t = 1 * new Date();
+      g[e].c = es;
+      ys = document.createElement('script'); ys.async = 1; ys.src = n; ys.charset = 'utf-8';
+      document.head.appendChild(ys);
+    })(window, 'Genesys', M.bootstrapUrl, { environment: M.environment, deploymentId: M.deploymentId });
+    Genesys('subscribe', 'Messenger.ready', function () { READY = true; });
+  })();
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-open-chat]'); if (!el) return;
+    ev.preventDefault();
+    if (!configured()) { toast("Chat isn't connected yet: add your Messenger deploymentId to config.js."); return; }
+    if (location.protocol === 'file:') { toast("Chat can't load from a local file. Serve this folder over http or use the hosted link."); return; }
+    if (!READY) { toast('Chat is still loading. Try again in a moment.'); return; }
+    Genesys('command', 'Messenger.open', {}, function () {}, function () { toast("Couldn't open chat. Check the browser console and the deployment's allowed domains."); });
+  });
+</script>
+</body>
+</html>
